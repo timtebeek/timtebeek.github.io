@@ -1,6 +1,6 @@
-const VERSION = 'aa540ac88ea1';
+const VERSION = '97e185eafd54';
 const FILES = {
-  "": "sha256-7BxwkQ2G0ZRZ25dWxeXaqERu5vKgfM/x0VOXf5mKNUE=",
+  "": "sha256-ambr2BKLRYaSWlejS5l4yo1PITdOAugtk3wNPBEnDEQ=",
   "icon-180.png": "sha256-8PCbPCC6NOkA2Ze2Mfr/Qz7gO+gfjJe155WG9yw/HV0=",
   "icon-192.png": "sha256-Tp0kmCSVMysan8r7ymiz2bXzktak4KxtbKgzB/UcwiI=",
   "icon-512.png": "sha256-KsHCI1Tv+1LBsH6V6s08xj3KTwq4CpS3wcO55Kq+xR8=",
