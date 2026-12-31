@@ -9,7 +9,8 @@ A free stealth game set in an occupied Dutch town in 1943. You lead three people
 - It runs in the browser, on a computer or a phone. There is nothing to install.
 - After one visit it also works without a connection.
 - It is in English, and partly in Dutch.
-- It has no ads and does not track you. Your nights and stars stay in your own browser.
+- It has no ads and no cookies. Your nights and stars stay in your own browser.
+- When you play online, it counts visits, missions started and missions won, with GoatCounter. It never sends your nights or plans.
 
 Real events inspired the game. The town and its people are invented.
 
