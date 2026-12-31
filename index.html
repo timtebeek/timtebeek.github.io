@@ -2,10 +2,12 @@
 <html lang="en-US">
     <head>
         <meta charset="UTF-8">
-        <meta http-equiv="refresh" content="0; url=https://github.com/timtebeek/">
         <script type="text/javascript">
-            window.location.href = "https://github.com/timtebeek/"
+            const visit = new URLSearchParams({ p: "/", r: document.referrer, q: window.location.search });
+            navigator.sendBeacon?.("https://timtebeek.goatcounter.com/count?" + visit);
+            window.location.replace("https://github.com/timtebeek/");
         </script>
+        <noscript><meta http-equiv="refresh" content="0; url=https://github.com/timtebeek/"></noscript>
         <title>Page Redirection</title>
     </head>
     <body>
