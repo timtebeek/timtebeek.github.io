@@ -11,11 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          echo "RESULT without a pull request:"; git push origin "HEAD:trial-base" 2>&1 | sed 's/^/RESULT /' || true
           url=$(gh pr create --base trial-base --head trial-update --title "Trial, only between two trial branches" --body "A trial of a workflow. It changes nothing on the website.")
-          gh pr merge "$url" --squash --match-head-commit "$GITHUB_SHA"
-          gh api "repos/$GH_REPO/commits/trial-base" --jq '{author: .commit.author, committer: .commit.committer, message: .commit.message}'
-          gh api -X POST "repos/$GH_REPO/pages/builds"
+          sleep 5
+          echo "RESULT with one:"; git push origin "HEAD:trial-base" 2>&1 | sed 's/^/RESULT /' || true
+          sleep 4; gh pr view "$url" --json state --jq '"RESULT " + .state'
+          gh api "repos/$GH_REPO/commits/trial-base" --jq '"RESULT \(.commit.author.email) \(.commit.committer.email) \(.commit.message)"'
