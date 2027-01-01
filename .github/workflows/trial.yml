@@ -1,0 +1,21 @@
+name: Trial
+on:
+  push:
+    branches: [trial-update]
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          url=$(gh pr create --base trial-base --head trial-update --title "Trial, only between two trial branches" --body "A trial of a workflow. It changes nothing on the website.")
+          gh pr merge "$url" --squash --match-head-commit "$GITHUB_SHA"
+          gh api "repos/$GH_REPO/commits/trial-base" --jq '{author: .commit.author, committer: .commit.committer, message: .commit.message}'
+          gh api -X POST "repos/$GH_REPO/pages/builds"
