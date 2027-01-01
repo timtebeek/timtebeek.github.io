@@ -1,23 +1,34 @@
 name: Moments Ago
 
-# The build of the game pushes a new version to this branch. Merging the pull request puts it online.
+# The build of the game pushes a tested version to the branch moments-ago. This puts it online.
 on:
   push:
     branches: [moments-ago]
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
   pull-requests: write
 
+concurrency: moments-ago
+
 jobs:
-  offer:
+  online:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check that only the game changes
+        run: |
+          git merge-base --is-ancestor origin/main HEAD
+          git diff --exit-code --name-only origin/main HEAD -- . ':!moments-ago'
       - name: Open or update the pull request
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           TEXT: ${{ github.event.head_commit.message }}
         run: |
           title=$(head -n 1 <<< "$TEXT")
@@ -28,3 +39,26 @@ jobs:
           else
             gh pr create --base main --head moments-ago --title "$title" --body "$body"
           fi
+      # A push of the commit in an open pull request merges it, and keeps its author.
+      - name: Merge it
+        run: |
+          for try in 1 2 3 4 5 6; do
+            sleep 5
+            git push origin HEAD:main && merged=true && break
+          done
+          [ "$merged" = true ]
+          git push origin --delete moments-ago || true
+      # GitHub does not do this by itself after a merge by a workflow.
+      - name: Publish the website
+        run: gh api -X POST "repos/$GH_REPO/pages/builds"
+      - name: Check that the new version is online
+        run: |
+          for file in moments-ago/*; do
+            until curl -fsS "https://timtebeek.github.io/$file?$GITHUB_SHA" | cmp -s - "$file"; do
+              if [ "$SECONDS" -gt 600 ]; then
+                echo "::error::After 10 minutes, $file is not online yet"
+                exit 1
+              fi
+              sleep 10
+            done
+          done
