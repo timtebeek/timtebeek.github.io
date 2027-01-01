@@ -1,0 +1,30 @@
+name: Moments Ago
+
+# The build of the game pushes a new version to this branch. Merging the pull request puts it online.
+on:
+  push:
+    branches: [moments-ago]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  offer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEXT: ${{ github.event.head_commit.message }}
+        run: |
+          title=$(head -n 1 <<< "$TEXT")
+          body=$(tail -n +3 <<< "$TEXT")
+          number=$(gh pr list --head moments-ago --state open --json number --jq '.[].number')
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$GH_REPO/pulls/$number" -f title="$title" -f body="$body" --jq .html_url
+          else
+            gh pr create --base main --head moments-ago --title "$title" --body "$body"
+          fi
