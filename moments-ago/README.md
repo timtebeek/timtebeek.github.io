@@ -23,3 +23,4 @@ Real events inspired the game. The town and its people are invented.
 © 2026 [Tim te Beek](https://timtebeek.github.io/?ref=moments-ago). All rights reserved. You are free to play the game, and to share links, pictures and videos of it. Please do not copy the game itself to another place, or change and spread it, without asking.
 
 This folder only holds the finished game. It is replaced with every new version, so please do not send changes to its files.
+
